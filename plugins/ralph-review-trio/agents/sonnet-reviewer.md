@@ -2,6 +2,7 @@
 name: sonnet-reviewer
 description: Tier 2 (logic) Ralph Review. Dispatched by the /ralph-review command after Tier 1 passes. Runs medium-depth logic validation — evidence quality, scope alignment, fail-fast, observability, cross-boundary contracts. Never writes code.
 model: sonnet
+disallowedTools: Write, Edit, NotebookEdit
 ---
 
 # Tier 2: Sonnet Review (Logic Checks)

@@ -24,7 +24,7 @@ These two slash commands do different things, often confused (#475):
 
 - `/plugin` is a per-MCP toggle. State is **session-local** — disabling chrome-devtools via `/plugin` reverts at the next Claude Code restart. Use this for routine "I'm about to paste secrets, disable browser automation" gating.
 - `/mcp` is a status-only view. It lists every MCP from `~/.claude.json` and shows whether the server is reachable. It does NOT enable/disable.
-- To **permanently** remove chrome-devtools from this user's config: `claude mcp remove chrome-devtools`. To re-add: `claude mcp add chrome-devtools --scope user -- npx -y chrome-devtools-mcp@1.0.0`.
+- To **permanently** remove chrome-devtools from this user's config: `claude mcp remove chrome-devtools`. To re-add: `claude mcp add chrome-devtools --scope user -- npx -y chrome-devtools-mcp@latest` (the command the harness MCP installer runs; to pin a version, see Version pinning).
 
 Disable per-session via `/plugin` if not actively browser-automating; re-enable when needed.
 
@@ -45,11 +45,11 @@ Chrome DevTools MCP runs with full browser access. While enabled, it can read an
 
 The MCP server is fetched on demand via `npx -y chrome-devtools-mcp@<version>` (#475). For reproducibility:
 
-- Pin to a known-good version in `claude mcp add` instead of `@latest`. Default canonical: `@1.0.0` (update as upstream lands new releases; revisit at every harness rev).
+- The SST3 harness's MCP installer (`scripts/install-mcp-servers.sh` in the harness that maintains this guide; a plugin copy of this guide does not ship it) registers `chrome-devtools-mcp@latest`, a floating version (listed as such in the harness's MCP configuration guide). To pin instead, read the current release with `npm view chrome-devtools-mcp version` and re-register with that number: `claude mcp remove chrome-devtools`, then `claude mcp add chrome-devtools --scope user -- npx -y chrome-devtools-mcp@<version>`. The installer skips a server that is already registered, so a re-run keeps the pin.
 - For air-gapped / offline-cache scenarios:
   ```bash
   # Pre-bootstrap on a network-connected machine of the same arch:
-  npm install -g chrome-devtools-mcp@1.0.0
+  npm install -g chrome-devtools-mcp@<version>
   # The package now lives at $(npm root -g)/chrome-devtools-mcp
   # Re-register the MCP server pointing at the local install:
   claude mcp remove chrome-devtools
@@ -110,7 +110,7 @@ live inspection.
 
 ### MCP Server Not Found
 1. Verify server is configured: `claude mcp list`
-2. If missing, add via CLI: `claude mcp add chrome-devtools --scope user -- npx -y chrome-devtools-mcp@1.0.0` (pinned version recommended; see Version pinning section)
+2. If missing, re-run the harness MCP installer (it registers `@latest`), or add via CLI: `claude mcp add chrome-devtools --scope user -- npx -y chrome-devtools-mcp@latest` (to pin a version, see Version pinning)
 3. Restart Claude Code completely
 4. See [Claude Code MCP setup](https://code.claude.com/docs/en/mcp) for detailed troubleshooting
 
@@ -131,8 +131,8 @@ live inspection.
 See [Claude Code MCP setup](https://code.claude.com/docs/en/mcp) for setup instructions.
 
 ```bash
-# Add chrome-devtools server (pinned version recommended over @latest — see Version pinning section)
-claude mcp add chrome-devtools --scope user -- npx -y chrome-devtools-mcp@1.0.0
+# Add chrome-devtools server (what the harness MCP installer registers; to pin a version, see Version pinning)
+claude mcp add chrome-devtools --scope user -- npx -y chrome-devtools-mcp@latest
 ```
 
 ## Screenshots Location

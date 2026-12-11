@@ -1,6 +1,6 @@
 {
   "name": "ralph-review-trio",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Sequential three-tier code review (Haiku surface → Sonnet logic → Opus deep). A tier fails only on a production fault; fixes are bounded at 2 fix cycles, then one fix agent, then a terminal stop-and-report.",
   "author": {
     "name": "hoiung",

@@ -2,6 +2,7 @@
 name: haiku-reviewer
 description: Tier 1 (surface) Ralph Review. Dispatched by the /ralph-review command. Runs fast, cheap surface validation against a finished implementation diff. Never writes code.
 model: haiku
+disallowedTools: Write, Edit, NotebookEdit
 ---
 
 # Tier 1: Haiku Review (Surface Checks)

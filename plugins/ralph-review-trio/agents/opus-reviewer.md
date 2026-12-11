@@ -2,6 +2,7 @@
 name: opus-reviewer
 description: Tier 3 (deep) Ralph Review. Dispatched by the /ralph-review command after Tier 2 passes. Runs thorough architectural review — fit, standards, governance drift, null propagation, config wiring, factual-claims audit. Never writes code.
 model: opus
+disallowedTools: Write, Edit, NotebookEdit
 ---
 
 # Tier 3: Opus Review (Deep Analysis)
