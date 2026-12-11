@@ -1,6 +1,6 @@
 ---
 name: design-fidelity
-description: Picture every page a change touches at each declared viewport (default desktop 1440 + phone 390) and read every picture, after ANY change to a rendered page (the sst3-page-review hook prints the shoot command); also compare a local build against the live site, match the design, and pixel-diff drift. Headless full-page captures, live computed-CSS reads, and ImageMagick pixel-drift scoring, reusable in any repo.
+description: Picture every page a change touches at each declared viewport (default desktop 1440 + phone 390) and read every picture, after ANY change to a rendered page (the sst3-page-review hook prints the shoot command), plus the film sheets and reduced-motion still of a page that moves (shoot.py --film); also compare a local build against the live site, match the design, and pixel-diff drift. Headless full-page captures, live computed-CSS reads, and ImageMagick pixel-drift scoring, reusable in any repo.
 ---
 
 # Design-Fidelity — Visual Design-Fidelity Loop
@@ -22,7 +22,7 @@ The capture, computed-CSS and pixel-diff mechanics live in the two guides; this 
 
 ## When to Invoke
 
-- After ANY change a person sees rendered (a page, HTML email, print PDF, social card): `shoot` every touched page at each declared viewport and Read every PNG, every time, never only on request. The `sst3-page-review` hook (the SST3 harness ships it in `claude/hooks/`; this skill alone does not) holds Stop and a push to the default branch until each picture, newer than its page's last change, has been Read, and prints the exact `shoot` command (rule: STANDARDS.md "Three-Tier Testing Framework" Run procedure step 3; dotfiles#583).
+- After ANY change a person sees rendered (a page, HTML email, print PDF, social card): `shoot` every touched page at each declared viewport and Read every PNG, every time, never only on request. The `sst3-page-review` hook (the SST3 harness ships it in `claude/hooks/`; this skill alone does not) holds Stop and a push to the default branch until each picture, newer than its page's last change, has been Read, and prints the exact `shoot` command (rule: STANDARDS.md "Three-Tier Testing Framework" Run procedure step 3; dotfiles#583). A still shows one moment only, so a page that moves (CSS or JS animation, a `<video>`, scroll-driven motion) is shot with `--film` as well (Sub-Commands below).
 - "Screenshot this page / the whole site at desktop and mobile."
 - "Compare my local build against the live site and tell me what's off." / "Match the design of <live site>." / "Show me the pixel-diff drift for the home page."
 - Greenfield capture-only (no live reference yet): just shoot the build for review.
@@ -39,13 +39,13 @@ The capture, computed-CSS and pixel-diff mechanics live in the two guides; this 
 ```json
 { "base_url": "http://127.0.0.1:1313", "pages": { "home": "/", "about": "/about" },
   "viewports": [ { "name": "desktop", "width": 1440, "height": 900 }, { "name": "mobile", "width": 390, "height": 844 } ],
-  "page_files": { "layouts/**": ["home", "about"], "content/about.md": ["about"] },
-  "ignore_files": [ "reports/**" ], "fixed_size_files": [ "templates/letter.html" ] }
+  "page_files": { "layouts/**": ["home", "about"], "content/about.md": ["about"], "assets/hero.js": ["home"] },
+  "ignore_files": [ "reports/**" ], "fixed_size_files": [ "templates/letter.html" ], "motion_files": [ "assets/hero.js" ] }
 ```
 
 - `base_url`, `pages` (label to path), `viewports` (default desktop 1440x900 + mobile 390x844), `out_dir`, `scroll`, `hugo`: read by `shoot.py`.
-- `page_files`, `ignore_files`, `fixed_size_files`: read by the `sst3-page-review` hook only. `page_files` is a list of globs, or `{glob: [page labels]}` so the hook names those pages and its printed command shoots only them; `ignore_files` drops matches (generated reports); `fixed_size_files` marks a true-size output, satisfied by one fresh picture of any width. Globs match the repo-relative path (`*` also crosses `/`). With no `page_files` the hook counts its default page kinds (`.html`, `.css`, `.j2`, `.tsx`, `.vue` and the like, outside test and build folders); `.js`, `.ts`, `.md` and `.py` page sources need a map.
-- The hook also reads `viewports` (a PNG counts for the widest declared viewport no wider than it; a desktop-only repo declares only desktop; a labelled page counts only pictures named `<label>-<viewport>.png`, the names `shoot.py` writes, so a page pictured another way is saved under that name) and `base_url` + `pages` (its printed command). It finds `shoot.py` at `SST3_PAGE_REVIEW_SHOOT_PY`, else this skill's installed copy, else the sst3-skills plugin cache.
+- `page_files`, `ignore_files`, `fixed_size_files`, `motion_files`: read by the `sst3-page-review` hook only. `page_files` is a list of globs, or `{glob: [page labels]}` so the hook names those pages and its printed command shoots only them; `ignore_files` drops matches (generated reports); `fixed_size_files` marks a true-size output, satisfied by one fresh picture of any width; `motion_files` marks page sources that move (each glob also matches a `page_files` glob, which gives its labels), satisfied at each declared viewport by the page's picture, its `-still.png` and every film sheet its `-film.json` lists, all from one `shoot.py --film` run and matched by name, never by width (a bad value is told and treats the files as moving). Globs match the repo-relative path (`*` also crosses `/`). With no `page_files` the hook counts its default page kinds (`.html`, `.css`, `.j2`, `.tsx`, `.vue` and the like, outside test and build folders); `.js`, `.ts`, `.md` and `.py` page sources need a map.
+- The hook also reads `viewports` (a PNG counts for the widest declared viewport no wider than it; a desktop-only repo declares only desktop; a labelled page counts only pictures named `<label>-<viewport>.png`, the names `shoot.py` writes, so a page pictured another way is saved under that name) and `base_url` + `pages` (its printed command). It finds `shoot.py` at `SST3_PAGE_REVIEW_SHOOT_PY`, else this skill's installed copy, else the sst3-skills plugin cache. For a moving page the printed command carries `--film`, and a `shoot.py` without film mode is told to update.
 
 ## The Per-Page 3x Iterate Loop
 
@@ -60,10 +60,11 @@ Repeat at most 3 times per page, without pausing to ask. Watch the drift number 
 ## Sub-Commands
 
 - **`/design-fidelity shoot`** — capture only (`shoot.py`); works STANDALONE with no live reference. Check its exit code and stderr telemetry (which wait strategy fired, normalisation WxH; AP #16), then Read every PNG and look for cut, overlapping or badly wrapped text, alignment, wrong sums, missing details and anything hard to use. Fix what you find and shoot again.
+- **`/design-fidelity shoot --film`** — for a page that moves: `shoot.py --film` writes the normal picture and, per page and viewport, exact viewport frames at 0, ¼, ½, ¾ and the end of each animation and video on the page (one cycle of an endless one; each frame held: animations paused and seeked, videos seeked, the page clock moved to the same time), one frame per scroll step (after the page's own scroll handlers and observers have run; the CSS and Web Animations reveals they start are shown settled, while a script-driven one such as a count-up has run only `scroll.settle_ms` of page time, so set that to its length or its figure reads low), 6-frame contact sheets captioned with each frame's time or scroll position (`-film-sheet-<k>.png`), the list of both (`-film.json`) and a full-page reduced-motion still (`-still.png`). Read every sheet the list names and the still: look for words lost over a moving frame, an entrance that never shows, a jump between frames, and a still that is blank or mid-move.
 - **`/design-fidelity compare`** — run the full per-page loop above against a live reference: `shoot.py` (local + live) → `compare_computed_style.py` → `pixel-drift.sh` (check each exit code and the `compare` rc). Fires ONLY when a live reference URL is supplied.
 - **`/design-fidelity diff`** — re-run `pixel-drift.sh` on an existing local/live PNG pair to re-measure drift after a tweak.
 
-Tests: `tests/run_unit_tests.sh` (helper contracts, no browser); a real `shoot` against a reachable `base_url` (Workflow); shoot + compare + drift on one live page (E2E sample).
+Tests: `tests/run_unit_tests.sh` (helper contracts, plus the film tests, which launch headless Chromium and need Pillow and pytest); a real `shoot` against a reachable `base_url` (Workflow); shoot + compare + drift on one live page (E2E sample).
 
 ## Security: chrome-devtools browser state
 
@@ -76,7 +77,7 @@ The pixel-drift number is a TREND diagnostic — the operator watches it decreas
 ## Skill Surface Contract
 
 - Inputs: a `base_url` (local build or live), a page→path map, viewports, and optional selectors. Via `.design-fidelity.json` and/or CLI overrides.
-- Outputs: full-page PNGs + diff-highlight PNGs (a page review: the hook's `--out-dir`; otherwise `~/DevProjects/screenshots/<repo>/`); computed-CSS deltas + drift numbers on stdout; decision-branch telemetry on stderr.
+- Outputs: full-page PNGs; in film mode also exact viewport frames, 6-frame contact sheets, a frame list (JSON) and a full-page reduced-motion still; diff-highlight PNGs (a page review: the hook's `--out-dir`; otherwise `~/DevProjects/screenshots/<repo>/`); computed-CSS deltas + drift numbers on stdout; decision-branch telemetry on stderr.
 - Never writes into the consumer repo tree; never deploys; never edits the live site.
 - Exit codes are load-bearing (AP #16): the helpers fail loud on a missing dependency, a blocked PNG coder, or a missing selector rather than producing a silent empty result.
 - **The `.design-fidelity.json` config is treated as UNTRUSTED** (it is repo-local, so a cloned repo could ship a hostile one). `shoot.py`: the opt-in `hugo.cmd` launcher spawns NOTHING unless the operator passes the explicit `--allow-hugo-launcher` CLI flag (config alone can never start a process); when enabled it allowlists the executable to STATIC dev-servers only (hugo/jekyll/vite/serve/http-server — bare PATH names, no `./hugo` path component — and no interpreters or `npm run`-style wrappers) and rejects inline-code/eval flags; `base_url` is http(s)-only (no `file://`); page labels + viewport names must be `[A-Za-z0-9_-]+`; viewport width/height must be ints in `1..8192`; `scroll.step` must be a positive int (settle clamped); `out_dir` must resolve strictly UNDER `$HOME` or the system temp dir. Each violation is a loud exit 2.

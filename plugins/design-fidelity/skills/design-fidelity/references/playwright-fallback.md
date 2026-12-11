@@ -60,7 +60,8 @@ def intercept(route: Route, request: Request) -> None:
 def main() -> int:
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
-        # page review: shoot.py at 1440 + 390, each PNG Read (sst3-page-review)
+        # page review: shoot.py at each declared viewport (1440 + 390), each PNG Read; a moving
+        # page also its film sheets and still from shoot.py --film (sst3-page-review)
         page = browser.new_context(viewport={"width": 1440, "height": 900}).new_page()
         page.route("**/api/<target>**", intercept)
 
@@ -160,6 +161,17 @@ check `rc==2` explicitly for a genuine ImageMagick failure. The number is a TREN
 the operator watches decrease across iterations, never a hard pass-gate. The
 design-fidelity skill's `pixel-drift.sh` is this one-liner wrapped with a policy.xml
 probe guard + the normalisation + AE/closeness output.
+
+## Film frames of a moving page
+
+A still shows one moment, so a page that moves (CSS or JS animation, a `<video>`, scroll-driven motion) is also proved by held frames: `shoot.py --film` writes them with 6-frame film sheets, their list and a full-page reduced-motion still at each declared viewport. The mechanics, for a script of your own:
+
+- Hold the document timeline from navigation (CDP `Animation.enable`, then `Animation.setPlaybackRate` with `playbackRate: 0`, before `goto`), so an entrance that runs during load can still be seeked.
+- Install `page.clock` before `goto`, let load run, then pause after load: a clock paused before load leaves requestAnimationFrame counters at 0. Playwright's Python `pause_at` reads a bare number as seconds, so pass a `datetime` t0 and then `t0 + timedelta(seconds=t)`. The clock runs until the pause lands, so take t0 a little ahead of the page's `Date.now()` (50 ms); on "Cannot fast-forward to the past" read `Date.now()` again and retry a few times.
+- Seek only document-timeline animations: `document.getAnimations().filter(a => a.timeline instanceof DocumentTimeline)`, each `pause()`d with `currentTime = t * 1000`. Setting a time on a scroll or view timeline throws a TypeError (Chromium 156); leave those to the scroll.
+- Videos: `pause()`, set `currentTime`, then wait in real time until each has seeked (the page's own timers are faked).
+- Scroll steps: jump with `scrollTo({top: y, left: 0, behavior: 'instant'})`. On a page with `scroll-behavior: smooth` a plain `scrollTo(0, y)` glides over real frames, so the frame shows an earlier position. Then wait in real time for the page's own scroll event (count them with a listener and poll the count with `wait_for_function`), then run the clock. Scroll events and IntersectionObserver callbacks come with a rendering frame, not a timer, so running the clock straight after `scrollTo` films a reveal unstarted. A reveal driven by script (a count-up) moves only while the clock runs: run it for that reveal's length, or the frame shows it partway (a figure lower than the page's).
+- Take frames at times read from the page: 0, ¼, ½, ¾ and the end of each animation and video (one cycle of an endless one), rounded to 100 ms with repeats dropped.
 
 ## design-fidelity SKILL
 

@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#fff}.b{position:fixed;left:0;width:20px;height:20px}
+#bar{position:fixed;top:100px;left:0;height:20px;width:0;background:#f00}
+#tick{position:fixed;top:0;left:600px;width:2px;height:2px;animation:fade 2s linear}
+@keyframes fade{to{opacity:.5}}
+</style><div id="bar"></div><div id="tick"></div>
+<script>const s=performance.now();function f(){document.getElementById('bar').style.width=Math.min(1400,(performance.now()-s)/5)+'px';requestAnimationFrame(f)}requestAnimationFrame(f)</script>

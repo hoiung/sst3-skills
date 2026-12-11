@@ -61,7 +61,7 @@ The MCP server is fetched on demand via `npx -y chrome-devtools-mcp@<version>` (
 
 ### Take Screenshots
 
-For a page review, save a PNG per declared viewport (default desktop 1440 + phone 390) to a file and Read it, or use `/design-fidelity shoot`: the hook sizes a page's picture by its PNG width, so a JPEG or WebP counts only for a fixed-size output, and an inline MCP screenshot is not counted by the `sst3-page-review` hook (STANDARDS.md "Three-Tier Testing Framework" Run procedure step 3).
+For a page review, save a PNG at each declared viewport (default desktop 1440 + phone 390) to a file and Read it, or use `/design-fidelity shoot`: the hook sizes a page's picture by its PNG width, so a JPEG or WebP counts only for a fixed-size output, and an inline MCP screenshot is not counted by the `sst3-page-review` hook (STANDARDS.md "Three-Tier Testing Framework" Run procedure step 3). Width sizing does not apply to a moving page's film files: its film sheets and reduced-motion still come from `shoot.py --film` and are matched by name (`<page>-<viewport>-film-sheet-<k>.png`, `<page>-<viewport>-still.png`).
 
 ```
 Take a screenshot of https://example.com

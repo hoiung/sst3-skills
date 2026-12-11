@@ -8,7 +8,8 @@ Invoke the design-fidelity skill to match a built site against a live reference.
 
 ## Sub-commands
 
-- **`/design-fidelity shoot`** — capture only. Works standalone with no live reference (greenfield): full-page desktop + mobile screenshots, at each declared viewport, of every page a change touches; read every PNG for cut, overlapping or badly wrapped text, alignment, wrong sums, missing details and anything hard to use.
+- **`/design-fidelity shoot`** — capture only. Works standalone with no live reference (greenfield): full-page desktop + mobile screenshots, at each declared viewport, of every page a change touches; read every PNG for cut, overlapping or badly wrapped text, alignment, wrong sums, missing details and anything hard to use. A still shows one moment only, so a page that moves is shot with `--film` as well.
+- **`/design-fidelity shoot --film`** — for a page that moves (CSS or JS animation, a `<video>`, scroll-driven motion): `shoot.py --film` also writes exact viewport frames taken at times read from the page's own animations and videos, one per scroll step, 6-frame contact sheets, their list (`-film.json`) and a full-page reduced-motion still. Read every sheet and the still.
 - **`/design-fidelity compare`** — the full per-page loop against a live reference: `shoot.py` (local + live) → `compare_computed_style.py` → `pixel-drift.sh`. Fires only when a live reference URL is supplied.
 - **`/design-fidelity diff`** — re-run `pixel-drift.sh` on an existing local/live PNG pair to re-measure drift after a tweak.
 

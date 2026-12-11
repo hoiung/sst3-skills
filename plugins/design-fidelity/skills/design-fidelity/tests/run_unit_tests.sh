@@ -2,8 +2,10 @@
 # run_unit_tests.sh — Unit Tier (Three-Tier Testing Framework) for the
 # design-fidelity skill helpers. Each helper's contract is asserted WITHOUT a browser
 # launch or a live site, so this runs anywhere ImageMagick + playwright-lib are
-# importable. The browser-driven E2E Tier is the Phase-5 dogfood (a real shoot +
-# compare + drift on a live page), not this file.
+# importable. Check 5 (film mode) DOES launch a browser: it needs Chromium
+# (`playwright install chromium`), Pillow and pytest, and serves committed fixture
+# pages locally (no network). The browser-driven E2E Tier is the Phase-5 dogfood
+# (a real shoot + compare + drift on a live page), not this file.
 #
 # Reuses the helpers' own contracts (shoot.py / compare_computed_style.py expose
 # --self-test; pixel-drift.sh is exercised against its documented output binary)
@@ -74,6 +76,9 @@ else
     echo "  [FAIL] pixel-drift.sh scientific-notation RMSE (rc=$rc2 closeness='$close2' out='$out2')"
     fail=1
 fi
+
+# 5. Film mode (shoot.py --film): held frames, scroll frames, sheets and the list.
+run "test_film.py (film mode)" python3 -m pytest -p no:cacheprovider -q "$(dirname "$SCRIPT_DIR")/tests/test_film.py"
 
 if [[ "$fail" -eq 0 ]]; then
     echo "design-fidelity unit tests: ALL PASS"

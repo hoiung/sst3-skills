@@ -30,11 +30,12 @@ See `plugins/ralph-review-trio/skills/ralph-review-trio/SKILL.md` for the trigge
 
 ### `design-fidelity`
 
-Visual design-fidelity loop. Capture headless full-page screenshots (desktop + mobile) of every page a change touches and read each, after any change to a rendered page (the sst3-page-review hook prints the shoot command); compare a local build against a live reference, read the exact computed-CSS deltas, and pixel-diff the drift. Read-only: it measures and suggests CSS changes, never deploys or edits a live site.
+Visual design-fidelity loop. Capture headless full-page screenshots (desktop + mobile) of every page a change touches and read each, after any change to a rendered page (the sst3-page-review hook prints the shoot command), plus film frames, contact sheets and a reduced-motion still for a page that moves; compare a local build against a live reference, read the exact computed-CSS deltas, and pixel-diff the drift. Read-only: it measures and suggests CSS changes, never deploys or edits a live site.
 
 | Step | Helper | Output |
 |---|---|---|
 | Shoot | `shoot.py` | full-page desktop + mobile PNGs, written outside any repo |
+| Film | `shoot.py --film` | for a page that moves: exact frames at times read from its animations and videos, 6-frame contact sheets, a frame list and a full-page reduced-motion still |
 | Compare | `compare_computed_style.py` | per-selector computed-CSS deltas (spacing / colour / font) |
 | Drift | `pixel-drift.sh` | AE + closeness% + a diff-highlight image |
 

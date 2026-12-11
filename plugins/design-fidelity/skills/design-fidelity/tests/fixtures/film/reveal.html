@@ -1,0 +1,22 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#fff}
+#r,#q{position:absolute;width:200px;height:40px;background:#0a0;opacity:0}
+#r{top:1600px;left:0}#q{top:1700px;left:300px}
+.in{animation:fade .6s ease-out forwards}
+@keyframes fade{to{opacity:1}}
+</style><div id="r"></div><div id="q"></div><div style="height:3000px"></div>
+<script>
+// Two reveals a scroll step must run and settle before its frame is taken: #r by a scroll
+// handler that checks in a frame callback, #q by an IntersectionObserver. Each starts a fade.
+let asked = false;
+addEventListener("scroll", () => {
+  if (asked) return;
+  asked = true;
+  requestAnimationFrame(() => {
+    asked = false;
+    const r = document.getElementById("r"), b = r.getBoundingClientRect();
+    if (b.top < innerHeight && b.bottom > 0) r.classList.add("in");
+  });
+});
+new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add("in")))
+  .observe(document.getElementById("q"));
+</script>
