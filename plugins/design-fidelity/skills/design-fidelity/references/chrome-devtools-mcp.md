@@ -110,7 +110,7 @@ live inspection.
 
 ### MCP Server Not Found
 1. Verify server is configured: `claude mcp list`
-2. If missing, re-run the harness MCP installer (it registers `@latest`), or add via CLI: `claude mcp add chrome-devtools --scope user -- npx -y chrome-devtools-mcp@latest` (to pin a version, see Version pinning)
+2. If missing, add it via CLI: `claude mcp add chrome-devtools --scope user -- npx -y chrome-devtools-mcp@latest` (the same command the harness MCP installer runs, which a plugin copy of this guide does not ship; to pin a version, see Version pinning)
 3. Restart Claude Code completely
 4. See [Claude Code MCP setup](https://code.claude.com/docs/en/mcp) for detailed troubleshooting
 
