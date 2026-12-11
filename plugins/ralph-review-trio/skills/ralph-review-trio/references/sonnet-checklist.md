@@ -49,15 +49,12 @@ Every new component must emit:
 
 `print()` is not logging. Empty `except:` blocks are not error handling. `return None` on error without a structured log is a silent fallback.
 
-## Graph discipline — lazy-fallback detection
+## Wrapper-lane discipline — fallback evidence
 
-Every subagent RESULT block that discusses graph queries must start with `mcp_graph_available: yes|no` on the first line. This discriminates:
+A subagent that did not use the wrapper lane shows its grep / manual-read fallback evidence. That is the expected path, not a degradation:
 
-- `yes` + graph-query evidence lines = expected
-- `no` + grep fallback evidence = acceptable (no MCP access)
-- `yes` + no graph-query evidence = **lazy fallback** — the subagent had graph access but used grep anyway. The tier is re-dispatched.
-
-This is how a grader at Tier 2 catches subagents that silently skip graph when it was available.
+- fallback evidence present = acceptable
+- no fallback evidence = silent skip — the tier is re-dispatched.
 
 ## Spot-check discipline
 
