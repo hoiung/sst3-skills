@@ -27,7 +27,7 @@ It does not attach to a running Chrome. That needs `--browserUrl`, `--wsEndpoint
 - `/plugin` manages plugins, not this server.
 - To remove it from this user's config: `claude mcp remove chrome-devtools -s user`. To re-add it, re-run the harness MCP installer, which registers the launcher (see Version pinning).
 
-Switch it off with `/mcp` in a launch folder where browser automation is not needed; switch it on where it is.
+It stays on in every launch folder (the operator's decision, 2026-12-13: nearly every repo uses it). Switch it off only around a secret paste (Best practice below), then back on.
 
 **Fallback when this MCP is disabled or its tools didn't surface this session**: the `playwright` Python lib drives the same headless chromium without needing an MCP server. See `playwright-fallback.md` for the install + script pattern. Canonical example: a repo-local headless-chromium E2E script. The fallback is also the right choice for cheap re-runnable AP #18 regression scripts (one Bash invocation per E2E flow vs 10-20 tool calls via MCP).
 
