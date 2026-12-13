@@ -7,7 +7,7 @@ Cheap script-based E2E browser automation for the case when `chrome-devtools` MC
 | Situation | Use |
 |---|---|
 | chrome-devtools MCP enabled + tools visible in `ToolSearch` | Chrome DevTools MCP (canonical) |
-| chrome-devtools MCP disabled by operator (`/plugin`) | **Playwright Python lib (this guide)** |
+| chrome-devtools MCP switched off in this launch folder (`/mcp`) | **Playwright Python lib (this guide)** |
 | chrome-devtools MCP enabled but tools didn't surface this session | **Playwright Python lib (this guide)** OR ask operator for Claude Code restart |
 | Re-runnable regression check (CI-style, exit-coded) | **Playwright Python lib (this guide)** — one Bash invocation, scripted, replayable |
 | One-off interactive browser inspection | Chrome DevTools MCP — orchestrate step-by-step via tool calls |

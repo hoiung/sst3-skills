@@ -68,7 +68,7 @@ Tests: `tests/run_unit_tests.sh` (helper contracts, plus the film tests, which l
 
 ## Security: chrome-devtools browser state
 
-When you drive a LIVE site via the chrome-devtools MCP (the alternative to the headless playwright route), the MCP runs with full browser access — it can read open-tab cookies, auth tokens in request/response headers, pasted secrets in form fields, and cached credentials surfaced by the page (live browser state). Disable chrome-devtools via `/plugin` BEFORE pasting any secret. The DEFAULT route in this skill is headless playwright, which carries no live browser state, so prefer it. Full detail: `references/chrome-devtools-mcp.md` "Security note".
+When you drive a LIVE site via the chrome-devtools MCP (the alternative to the headless playwright route), the MCP has full access to its own browser — a throwaway profile, never the person's Chrome — so it can read that session's cookies, auth tokens in request/response headers, secrets pasted into its pages' form fields, and credentials the page surfaces. Switch chrome-devtools off with `/mcp` BEFORE pasting any secret into a page it has open. The DEFAULT route in this skill is headless playwright, which carries no live browser state, so prefer it. Full detail: `references/chrome-devtools-mcp.md` "Security note".
 
 ## Anti-Overfit Constraint
 
