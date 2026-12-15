@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 
 # --- Fail Fast import guard (AC 1.8) -----------------------------------------
@@ -67,6 +68,15 @@ _READ_JS = """
   return out;
 }
 """
+
+
+def browser_env(base: dict[str, str] | None = None) -> dict[str, str]:
+    """The environment without DISPLAY and WAYLAND_DISPLAY: under WSLg a headless chromium
+    launched with them draws no frames, so screenshots time out (dotfiles#594; the same rule as
+    the dotfiles browser harness's browser_env, copied: this script imports no harness, and a plugin
+    copy does not ship one)."""
+    source = os.environ if base is None else base
+    return {k: v for k, v in source.items() if k not in ("DISPLAY", "WAYLAND_DISPLAY")}
 
 
 def _log(**kv: object) -> None:
@@ -147,7 +157,7 @@ def run(live_url: str, local_url: str, selectors: list[str], props: list[str]) -
     # x live/local) — was 4 separate p.chromium.launch() cold-starts. browser.close()
     # in a finally so it is torn down even if a read raises.
     with sync_playwright() as p:
-        browser = p.chromium.launch()
+        browser = p.chromium.launch(env=browser_env())
         try:
             for vp in VIEWPORTS:
                 _log(event="read", side="live", viewport=vp["name"], url=live_url)
@@ -199,6 +209,8 @@ def main(argv: list[str] | None = None) -> int:
         assert diff_props({"font-size": "16px"}, {"font-size": "16.5px"}, ["font-size"]) == {}
         assert "margin-top" in diff_props({"margin-top": "48px"}, {"margin-top": "32px"}, ["margin-top"])
         assert "color" in diff_props({"color": "red"}, {"color": "blue"}, ["color"])
+        # The launch environment drops the WSLg display variables and keeps the rest (#594).
+        assert browser_env({"DISPLAY": ":0", "WAYLAND_DISPLAY": "w", "HOME": "/h"}) == {"HOME": "/h"}
         _log(event="self-test", status="ok")
         print("compare_computed_style.py self-test OK")
         return 0
