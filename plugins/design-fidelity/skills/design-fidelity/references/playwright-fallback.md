@@ -39,8 +39,13 @@ Save script as `scripts/e2e_<topic>.py`. The script structure:
 
 ```python
 from pathlib import Path
-import json, sys, time
+import json, os, sys, time
 from playwright.sync_api import sync_playwright, Route, Request
+
+def browser_env() -> dict[str, str]:
+    """os.environ without DISPLAY and WAYLAND_DISPLAY: under WSLg a headless chromium launched
+    with them draws no frames, so screenshots and clicks time out (dotfiles#594)."""
+    return {k: v for k, v in os.environ.items() if k not in ("DISPLAY", "WAYLAND_DISPLAY")}
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SCREENSHOTS_DIR = REPO_ROOT.parent / "screenshots"   # canonical AC location
@@ -59,7 +64,7 @@ def intercept(route: Route, request: Request) -> None:
 
 def main() -> int:
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
+        browser = p.chromium.launch(headless=True, env=browser_env())
         # page review: shoot.py at each declared viewport (1440 + 390), each PNG Read; a moving
         # page also its film sheets and still from shoot.py --film (sst3-page-review)
         page = browser.new_context(viewport={"width": 1440, "height": 900}).new_page()
@@ -101,8 +106,13 @@ script shape as above — only the read step changes:
 
 ```python
 from pathlib import Path
-import json, sys
+import json, os, sys
 from playwright.sync_api import sync_playwright
+
+def browser_env() -> dict[str, str]:
+    """os.environ without DISPLAY and WAYLAND_DISPLAY: under WSLg a headless chromium launched
+    with them draws no frames, so screenshots and clicks time out (dotfiles#594)."""
+    return {k: v for k, v in os.environ.items() if k not in ("DISPLAY", "WAYLAND_DISPLAY")}
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SCREENSHOTS_DIR = REPO_ROOT.parent / "screenshots"
@@ -125,7 +135,7 @@ READ_JS = """
 
 def read_styles(url, selectors, props, width=1440, height=900):
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
+        browser = p.chromium.launch(headless=True, env=browser_env())
         page = browser.new_context(viewport={"width": width, "height": height}).new_page()
         page.goto(url, wait_until="networkidle", timeout=45000)
         result = page.evaluate(READ_JS, {"selectors": selectors, "props": props})
@@ -185,7 +195,7 @@ reference; the skill owns the loop orchestration.
 - **`wait_until="networkidle"` hangs forever** on any dashboard with continuous status polling. Use `"domcontentloaded"` + `wait_for_selector("#root")` + a short fixed `wait_for_timeout(5000)` instead.
 - **`get_by_role(..., name=lambda ...)` fails** with `AttributeError: 'function' object has no attribute 'replace'`. The `name=` arg accepts only strings or regex objects (`re.compile(...)`), not callables.
 - **First `playwright install chromium` is slow** (~115 MB download). Cache at `~/.cache/ms-playwright/` — persists across `.venv` recreations.
-- **WSL/headless Linux**: works out of the box with the `chromium-headless-shell` build that `playwright install chromium` ships. No X server needed.
+- **WSL/headless Linux**: the `chromium-headless-shell` build that `playwright install chromium` ships needs no X server. Under WSLg every shell carries `DISPLAY` and `WAYLAND_DISPLAY`, and a headless chromium launched with them draws no frames (screenshots and clicks time out), so launch with `env=browser_env()` as the examples above do (dotfiles#594).
 - **Route interception runs in browser context**: `request.post_data_json` requires the body to be JSON; for form-urlencoded payloads use `request.post_data` and parse manually.
 
 ## Relationship to AP #18 (sample-invocation discipline)
