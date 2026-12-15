@@ -15,7 +15,7 @@ The capture, computed-CSS and pixel-diff mechanics live in the two guides; this 
 
 ## Operator Prerequisites
 
-- **playwright + chromium**: per-repo `.venv/bin/python -m playwright install chromium` (or global). WSL works out of the box with the bundled `chromium_headless_shell` — no Windows Chrome, no extra flags.
+- **playwright + chromium**: per-repo `.venv/bin/python -m playwright install chromium` (or global). WSL works with the bundled `chromium_headless_shell` — no Windows Chrome, no extra flags. The scripts launch it without `DISPLAY` and `WAYLAND_DISPLAY`: a headless chromium handed WSLg's display draws no frames, so screenshots hang. A script of your own launches the same way (`env=browser_env()`, as `references/playwright-fallback.md` shows).
 - **ImageMagick**: `compare`, `convert`, `identify` on PATH. On a host whose `policy.xml` denies the PNG coder, `pixel-drift.sh`'s probe guard fails loud — re-allow the PNG coder.
 - **A reachable base_url**: the operator runs the local build server (e.g. `hugo server`) OR supplies a live URL. The skill does not own the server lifecycle by default (an opt-in `hugo` block exists for convenience).
 - **A per-repo `.design-fidelity.json`** (optional): the page map below. The sample values are an EXAMPLE, never a default.
