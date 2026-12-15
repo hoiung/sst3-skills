@@ -39,6 +39,30 @@ run "shoot.py --self-test" python3 "$SCRIPT_DIR/shoot.py" --self-test
 # 2. compare_computed_style.py contract (diff + null-selector _error path).
 run "compare_computed_style.py --self-test" python3 "$SCRIPT_DIR/compare_computed_style.py" --self-test
 
+# 2b. Every browser launch in the scripts passes env=browser_env() (dotfiles#594): a headless
+# chromium launched with WSLg's DISPLAY / WAYLAND_DISPLAY draws no frames, so pictures time out.
+run "every browser launch passes env=browser_env()" python3 - "$SCRIPT_DIR" <<'PY'
+import ast
+import sys
+from pathlib import Path
+
+seen, bare = 0, []
+for path in sorted(Path(sys.argv[1]).glob("*.py")):
+    for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+        if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+                and node.func.attr in ("launch", "launch_persistent_context")
+                and isinstance(node.func.value, ast.Attribute)
+                and node.func.value.attr in ("chromium", "firefox", "webkit")):
+            continue
+        seen += 1
+        env = next((k.value for k in node.keywords if k.arg == "env"), None)
+        if not (isinstance(env, ast.Call) and isinstance(env.func, ast.Name)
+                and env.func.id == "browser_env"):
+            bare.append(f"{path.name}:{node.lineno}")
+assert seen >= 2, f"found {seen} launches, expected shoot.py's and compare_computed_style.py's"
+assert not bare, f"launched without env=browser_env(): {bare}"
+PY
+
 # 3. pixel-drift.sh output-binary contract: AE + closeness tokens, a *diff*.png
 #    artefact, and a non-2 exit on a real (non-identical) PNG pair.
 td="$(mktemp -d)"
