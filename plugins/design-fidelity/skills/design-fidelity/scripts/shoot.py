@@ -184,6 +184,15 @@ def _out_dir_under_safe_root(out_dir: Path) -> bool:
     return any(root in out_dir.parents for root in SAFE_OUT_ROOTS)
 
 
+def browser_env(base: dict[str, str] | None = None) -> dict[str, str]:
+    """The environment without DISPLAY and WAYLAND_DISPLAY: under WSLg a headless chromium
+    launched with them draws no frames, so screenshots time out (dotfiles#594; the same rule as
+    the dotfiles browser harness's browser_env, copied: this script imports no harness, and a plugin
+    copy does not ship one)."""
+    source = os.environ if base is None else base
+    return {k: v for k, v in source.items() if k not in ("DISPLAY", "WAYLAND_DISPLAY")}
+
+
 def _log(**kv: object) -> None:
     """Emit one structured key=value telemetry line to stderr (AP #12).
 
@@ -687,9 +696,9 @@ def capture(cfg: dict, allow_hugo_launcher: bool = False, film_mode: bool = Fals
     try:
         proc = _maybe_start_hugo(hugo, allow_hugo_launcher)
         with sync_playwright() as p:
-            # Bare bundled-headless launch — relies on the chrome-headless-shell
-            # build that `playwright install chromium` ships; WSL works as-is.
-            browser = p.chromium.launch()
+            # Bundled headless launch (the chrome-headless-shell build `playwright install
+            # chromium` ships), without the WSLg display variables (browser_env).
+            browser = p.chromium.launch(env=browser_env())
             try:
                 for vp in viewports:
                     ctx = browser.new_context(viewport={"width": vp["width"], "height": vp["height"]})
@@ -799,6 +808,8 @@ def main(argv: list[str] | None = None) -> int:
         assert _frame_times([2.0]) == [0.0, 0.5, 1.0, 1.5, 2.0]
         assert _frame_times([1.0, 1.02]) == [0.0, 0.3, 0.5, 0.8, 1.0]
         assert FILM_MODE >= 1 and SHEET_COLS * SHEET_ROWS == 6
+        # The launch environment drops the WSLg display variables and keeps the rest (#594).
+        assert browser_env({"DISPLAY": ":0", "WAYLAND_DISPLAY": "w", "HOME": "/h"}) == {"HOME": "/h"}
         _log(event="self-test", status="ok", config_keys=",".join(sorted(cfg)))
         print("shoot.py self-test OK")
         return 0
