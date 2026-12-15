@@ -29,7 +29,7 @@ It does not attach to a running Chrome. That needs `--browserUrl`, `--wsEndpoint
 
 It stays on in every launch folder (the operator's decision, 2026-12-13: nearly every repo uses it). Switch it off only around a secret paste (Best practice below), then back on.
 
-**Fallback when this MCP is disabled or its tools didn't surface this session**: the `playwright` Python lib drives the same headless chromium without needing an MCP server. See `playwright-fallback.md` for the install + script pattern. Canonical example: a repo-local headless-chromium E2E script. The fallback is also the right choice for cheap re-runnable AP #18 regression scripts (one Bash invocation per E2E flow vs 10-20 tool calls via MCP).
+**Fallback when this MCP is disabled or its tools didn't surface this session**: the `playwright` Python lib drives the same headless chromium without needing an MCP server. See `playwright-fallback.md` for the install + script pattern, including the launch without `DISPLAY` / `WAYLAND_DISPLAY` (`env=browser_env()`) that WSLg needs. Canonical example: a repo-local headless-chromium E2E script. The fallback is also the right choice for cheap re-runnable AP #18 regression scripts (one Bash invocation per E2E flow vs 10-20 tool calls via MCP).
 
 ## Security note — browser state exposure
 
