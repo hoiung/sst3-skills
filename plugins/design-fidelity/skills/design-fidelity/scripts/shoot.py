@@ -701,7 +701,9 @@ def capture(cfg: dict, allow_hugo_launcher: bool = False, film_mode: bool = Fals
             browser = p.chromium.launch(env=browser_env())
             try:
                 for vp in viewports:
-                    ctx = browser.new_context(viewport={"width": vp["width"], "height": vp["height"]})
+                    # a name of its own, as a picture twice as wide is no proof for a page review's viewport
+                    sharp = 2 if vp["name"].endswith("-2x") else 1
+                    ctx = browser.new_context(viewport={"width": vp["width"], "height": vp["height"]}, device_scale_factor=sharp)
                     for label, path in pages.items():
                         page = ctx.new_page()
                         url = base_url.rstrip("/") + path
@@ -745,7 +747,7 @@ def build_parser() -> argparse.ArgumentParser:
                     help="Path to the design-fidelity config JSON (default: <cwd>/.design-fidelity.json)")
     ap.add_argument("--base-url", dest="base_url", help="Override config base_url")
     ap.add_argument("--pages", help="Override config pages: 'home:/,about:/about'")
-    ap.add_argument("--viewports", help="Override config viewports: 'desktop:1440x900,mobile:390x844'")
+    ap.add_argument("--viewports", help="Override config viewports: 'desktop:1440x900,mobile:390x844' (a name ending -2x: drawn twice as sharp)")
     ap.add_argument("--out-dir", dest="out_dir", help="Override config out_dir (default is outside any repo)")
     ap.add_argument("--no-scroll", action="store_true", help="Disable the lazy-load scroll pass")
     ap.add_argument("--allow-hugo-launcher", action="store_true",
